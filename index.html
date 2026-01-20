@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Générateur de CV ATS Professionnel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* -------------------- DESIGN MODERNE -------------------- */
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1e40af;
+    --bg-main: #f8fafc;
+    --border-color: #e2e8f0;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+}
+
+body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; background: var(--bg-main); color: var(--text-main); line-height: 1.5; }
+.container { max-width: 1300px; margin: auto; padding: 30px; display: grid; grid-template-columns: 450px 1fr; gap: 30px; }
+
+/* -------------------- FORMULAIRE -------------------- */
+.form-box { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
+h1 { font-size: 22px; margin-bottom: 25px; color: var(--primary); border-left: 4px solid var(--primary); padding-left: 10px; }
+
+.section-title-form { font-size: 15px; font-weight: 700; color: var(--primary-dark); margin: 25px 0 12px; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; }
+.section-title-form::after { content: ""; flex: 1; height: 1px; background: var(--border-color); margin-left: 10px; }
+
+label { font-weight: 600; display: block; margin-bottom: 4px; font-size: 12px; color: #475569; }
+.input-hint { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; font-style: italic; line-height: 1.2; }
+
+input, textarea { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px; transition: border 0.2s; box-sizing: border-box; }
+input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+.exp-item, .form-item { background: #fdfdfd; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid var(--border-color); position: relative; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* -------------------- BOUTONS -------------------- */
+button { padding: 12px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-secondary { background: #ffffff; color: var(--text-main); border: 1px solid var(--border-color); }
+.btn-add { background: #f8fafc; color: var(--primary); border: 1px dashed var(--primary); width: 100%; margin: 10px 0 20px; }
+
+/* -------------------- CV PREVIEW (A4) -------------------- */
+.preview-box { position: sticky; top: 30px; }
+#cvPrintArea { 
+    background: #fff; 
+    width: 210mm; 
+    height: 297mm; /* Fixe la hauteur pour l'algorithme de détection */
+    margin: auto; 
+    padding: 15mm; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+    box-sizing: border-box; 
+    font-family: Calibri, sans-serif; 
+    color: #000;
+    overflow: hidden; /* Empêche le débordement visuel */
+}
+
+.cv-header { text-align: center; margin-bottom: 15px; }
+.cv-name { font-size: 1.8em; font-weight: bold; text-transform: uppercase; margin: 0; }
+.cv-title { font-size: 1.2em; color: #333; font-weight: bold; margin-top: 5px; }
+.cv-contact { font-size: 0.85em; margin-top: 10px; border-top: 1px solid #eee; padding-top: 8px; }
+
+.cv-section-title { font-size: 1em; font-weight: bold; text-transform: uppercase; border-bottom: 1.5px solid #000; margin-top: 15px; margin-bottom: 8px; padding-bottom: 2px; }
+.cv-item { margin-bottom: 10px; }
+.cv-item-header { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.95em; }
+.cv-item-sub { font-style: italic; font-size: 0.85em; margin-bottom: 2px; }
+.cv-item-desc { font-size: 0.9em; white-space: pre-line; margin-top: 3px; line-height: 1.4; text-align: justify; }
+.cv-list-vertical { margin: 0; padding-left: 20px; font-size: 0.9em; }
+
+/* -------------------- PRINT -------------------- */
+@media print {
+    @page { margin: 0; size: A4; }
+    body { background: white; }
+    .container { display: block; padding: 0; margin: 0; }
+    .form-box, button, .btn-add { display: none !important; }
+    .preview-box { position: static; }
+    #cvPrintArea { 
+        box-shadow: none; border: none; width: 100%; height: 100%; padding: 10mm !important; margin: 0 !important;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="form-box">
+        <h1>Mon CV Professionnel</h1>
+        
+        <div class="section-title-form">Identité</div>
+        <input type="text" id="nom" placeholder="Nom et Prénom" oninput="updateCV()">
+        <label>Titre du poste visé</label>
+        <div class="input-hint">Reprends l'intitulé exact de l'offre (aide l'ATS).</div>
+        <input type="text" id="titrePoste" placeholder="ex: Responsable Logistique" oninput="updateCV()">
+        
+        <div class="grid-2">
+            <div>
+                <label>Ville / Région</label>
+                <div class="input-hint">Ajoute « mobilité » si nécessaire.</div>
+                <input type="text" id="villePerso" placeholder="Paris (75)" oninput="updateCV()">
+            </div>
+            <div><label>Téléphone</label><input type="text" id="telPerso" oninput="updateCV()"></div>
+        </div>
+        <div class="grid-2">
+            <div><label>Email</label><input type="email" id="emailPerso" oninput="updateCV()"></div>
+            <div><label>Permis</label><input type="text" id="permis" oninput="updateCV()"></div>
+        </div>
+
+        <div class="section-title-form">Résumé Professionnel</div>
+        <div class="input-hint">Quelques lignes qui résument qui tu es.</div>
+        <textarea id="resume" rows="3" oninput="updateCV()"></textarea>
+
+        <div class="section-title-form">Compétences principales</div>
+        <div class="input-hint">Compétences techniques (une par ligne).</div>
+        <textarea id="competences" rows="3" oninput="updateCV()"></textarea>
+
+        <div class="section-title-form">Atouts (soft skills)</div>
+        <div class="input-hint">Qualités personnelles utiles au poste.</div>
+        <textarea id="atouts" rows="2" oninput="updateCV()"></textarea>
+
+        <div class="section-title-form">Expériences professionnelles</div>
+        <div id="experienceList">
+            <div class="exp-item">
+                <input type="text" class="exp-poste" placeholder="Poste" oninput="updateCV()">
+                <div class="grid-2">
+                    <input type="text" class="exp-entreprise" placeholder="Entreprise" oninput="updateCV()">
+                    <input type="text" class="exp-ville" placeholder="Ville" oninput="updateCV()">
+                </div>
+                <input type="text" class="exp-dates" placeholder="Dates" oninput="updateCV()">
+                <textarea class="exp-desc" rows="3" placeholder="Missions..." oninput="updateCV()"></textarea>
+            </div>
+        </div>
+        <button class="btn-add" onclick="addExperience()">➕ Ajouter une expérience</button>
+
+        <div class="section-title-form">Formation</div>
+        <div id="formationList">
+            <div class="form-item">
+                <input type="text" class="form-titre" placeholder="Diplôme" oninput="updateCV()">
+                <input type="text" class="form-ecole" placeholder="Établissement" oninput="updateCV()">
+                <input type="text" class="form-dates" placeholder="Année" oninput="updateCV()">
+            </div>
+        </div>
+        <button class="btn-add" onclick="addFormation()">➕ Ajouter une formation</button>
+
+        <div class="section-title-form">Autres divers</div>
+        <textarea id="divers" oninput="updateCV()"></textarea>
+
+        <div class="section-title-form">Centres d'intérêt</div>
+        <textarea id="interets" oninput="updateCV()"></textarea>
+
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button class="btn-primary" style="flex:1" onclick="window.print()">📄 Télécharger PDF</button>
+            <button class="btn-secondary" style="flex:1" id="btnWord">📝 Télécharger Word</button>
+        </div>
+    </div>
+
+    <div class="preview-box">
+        <div id="cvPrintArea">
+            <div class="cv-header">
+                <div class="cv-name" id="view-nom">NOM PRÉNOM</div>
+                <div class="cv-title" id="view-titre">TITRE DU POSTE VISÉ</div>
+                <div class="cv-contact" id="view-contact">Coordonnées</div>
+            </div>
+            <div id="section-resume"><div class="cv-section-title">Résumé Professionnel</div><div class="cv-item-desc" id="view-resume"></div></div>
+            <div id="section-competences"><div class="cv-section-title">Compétences principales</div><ul class="cv-list-vertical" id="view-competences"></ul></div>
+            <div id="section-atouts"><div class="cv-section-title">Atouts / Points forts</div><ul class="cv-list-vertical" id="view-atouts"></ul></div>
+            <div class="cv-section-title">Expériences professionnelles</div><div id="view-experience"></div>
+            <div class="cv-section-title">Formation</div><div id="view-formation"></div>
+            <div id="section-divers"><div class="cv-section-title">Autres divers</div><div class="cv-item-desc" id="view-divers"></div></div>
+            <div id="section-interets"><div class="cv-section-title">Centres d'intérêt</div><div class="cv-item-desc" id="view-interets"></div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function addExperience() {
+    const div = document.createElement('div'); div.className = 'exp-item';
+    div.innerHTML = `<input type="text" class="exp-poste" placeholder="Poste" oninput="updateCV()"><div class="grid-2"><input type="text" class="exp-entreprise" placeholder="Entreprise" oninput="updateCV()"><input type="text" class="exp-ville" placeholder="Ville" oninput="updateCV()"></div><input type="text" class="exp-dates" placeholder="Dates" oninput="updateCV()"><textarea class="exp-desc" rows="3" oninput="updateCV()"></textarea><button onclick="this.parentElement.remove(); updateCV()" style="color:red; background:none; font-size:10px;">[Supprimer]</button>`;
+    document.getElementById('experienceList').appendChild(div);
+}
+
+function addFormation() {
+    const div = document.createElement('div'); div.className = 'form-item';
+    div.innerHTML = `<input type="text" class="form-titre" placeholder="Diplôme" oninput="updateCV()"><input type="text" class="form-ecole" placeholder="Établissement" oninput="updateCV()"><input type="text" class="form-dates" placeholder="Année" oninput="updateCV()"><button onclick="this.parentElement.remove(); updateCV()" style="color:red; background:none; font-size:10px;">[Supprimer]</button>`;
+    document.getElementById('formationList').appendChild(div);
+}
+
+function updateCV() {
+    document.getElementById('view-nom').innerText = document.getElementById('nom').value || "NOM PRÉNOM";
+    document.getElementById('view-titre').innerText = document.getElementById('titrePoste').value || "TITRE DU POSTE VISÉ";
+    const contact = [document.getElementById('villePerso').value, document.getElementById('telPerso').value, document.getElementById('emailPerso').value, document.getElementById('permis').value].filter(i => i.trim() !== "").join(" | ");
+    document.getElementById('view-contact').innerText = contact || "Coordonnées";
+    document.getElementById('view-resume').innerText = document.getElementById('resume').value;
+    document.getElementById('view-divers').innerText = document.getElementById('divers').value;
+    document.getElementById('view-interets').innerText = document.getElementById('interets').value;
+
+    const fillList = (sId, tId) => {
+        const lines = document.getElementById(sId).value.split('\n').filter(l => l.trim() !== "");
+        document.getElementById(tId).innerHTML = lines.map(l => `<li>${l}</li>`).join('');
+    };
+    fillList('competences', 'view-competences');
+    fillList('atouts', 'view-atouts');
+
+    const expView = document.getElementById('view-experience'); expView.innerHTML = "";
+    document.querySelectorAll('.exp-item').forEach(item => {
+        const p = item.querySelector('.exp-poste').value; const e = item.querySelector('.exp-entreprise').value;
+        const v = item.querySelector('.exp-ville').value; const d = item.querySelector('.exp-dates').value;
+        const desc = item.querySelector('.exp-desc').value;
+        if(p || e) expView.innerHTML += `<div class="cv-item"><div class="cv-item-header"><span>${p}</span><span>${d}</span></div><div class="cv-item-sub">${e}${v ? ' - '+v : ''}</div><div class="cv-item-desc">${desc}</div></div>`;
+    });
+
+    const formView = document.getElementById('view-formation'); formView.innerHTML = "";
+    document.querySelectorAll('.form-item').forEach(item => {
+        const t = item.querySelector('.form-titre').value; const ec = item.querySelector('.form-ecole').value; const d = item.querySelector('.form-dates').value;
+        if(t) formView.innerHTML += `<div class="cv-item"><div class="cv-item-header"><span>${t}</span><span>${d}</span></div><div class="cv-item-sub">${ec}</div></div>`;
+    });
+    
+    autoScaleFont();
+}
+
+function autoScaleFont() {
+    const area = document.getElementById('cvPrintArea');
+    const maxHeight = area.offsetHeight; 
+    let currentSize = 14; // Base de départ (en px)
+    area.style.fontSize = currentSize + "px";
+
+    // Tant que le contenu réel (scrollHeight) dépasse le cadre A4 (maxHeight)
+    // On réduit la police par paliers de 0.2px pour une précision maximale
+    while (area.scrollHeight > maxHeight && currentSize > 9) {
+        currentSize -= 0.2;
+        area.style.fontSize = currentSize + "px";
+    }
+}
+
+document.getElementById('btnWord').addEventListener('click', () => {
+    const content = document.getElementById('cvPrintArea').innerHTML;
+    const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>body{font-family:Calibri; font-size:11pt;} .cv-name{font-size:18pt; font-weight:bold; text-align:center;} .cv-section-title{border-bottom:1.5pt solid black; font-weight:bold; text-transform:uppercase; margin-top:10pt;}</style></head><body>`;
+    const blob = new Blob(['\ufeff', header + content + "</body></html>"], { type: 'application/msword' });
+    const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = "Mon_CV_Professionnel.doc"; link.click();
+});
+</script>
+</body>
+</html>
